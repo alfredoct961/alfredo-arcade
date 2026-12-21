@@ -2,7 +2,7 @@
 
 Raccolta di giochi sviluppati con Alfredo, giocabili subito nel browser.
 
-**Gioca qui: https://alfredoct961.github.io/horror-survival-a-turni/**
+**Gioca qui: https://alfredoct961.github.io/alfredo-arcade/**
 
 La pagina principale è la libreria: clicca una scheda ed entri nel gioco.
 
