@@ -251,6 +251,40 @@ h1,h2,h3{font-family:"Cinzel",serif; margin:0}
 .modal-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px}
 .modal-actions .btn-start{flex:1 1 200px; font-size:1.05rem; padding:14px}
 
+
+/* ---------- ATMOSFERA / AUDIO UI ---------- */
+.cover img{animation:coverZoom 26s ease-in-out infinite alternate}
+@keyframes coverZoom{from{transform:scale(1)}to{transform:scale(1.09)}}
+.title .red{animation:titleFlicker 8s steps(1) infinite}
+@keyframes titleFlicker{0%,100%{opacity:1}41%{opacity:1}42%{opacity:.35}43%{opacity:1}44%{opacity:.55}45%{opacity:1}78%{opacity:1}79%{opacity:.4}80%{opacity:1}}
+.audio-row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+.audio-row .btn-ghost{padding:11px 16px}
+.vol{display:flex; align-items:center; gap:8px; color:var(--muted); font-size:.9rem; font-weight:600}
+.vol input{accent-color:var(--amber); width:130px; min-height:32px}
+.audio-hint{color:var(--faint); font-family:"Special Elite",monospace; font-size:.82rem}
+.board-light{position:absolute; inset:0; border-radius:18px; pointer-events:none; z-index:2;
+  --lx:50%; --ly:50%;
+  background:radial-gradient(circle at var(--lx) var(--ly), transparent 0, transparent 24%,
+    rgba(2,3,7,.34) 52%, rgba(2,3,7,.74) 100%);
+  animation:torchFlicker 3.2s steps(1) infinite}
+.board-light.off{background:radial-gradient(circle at var(--lx) var(--ly), transparent 0, transparent 9%,
+    rgba(1,2,5,.55) 30%, rgba(1,2,5,.9) 78%); animation:none}
+@keyframes torchFlicker{0%,100%{opacity:1}18%{opacity:.94}19%{opacity:1}57%{opacity:.9}58%{opacity:1}83%{opacity:.96}84%{opacity:1}}
+.flash{z-index:3}
+.board-frame.lowsan{filter:saturate(.65) contrast(1.06)}
+body.lowhp::after{background:radial-gradient(ellipse at center, transparent 42%, rgba(120,8,14,.62) 100%);
+  animation:lowHpPulse 1.25s ease-in-out infinite}
+@keyframes lowHpPulse{0%,100%{opacity:.65}50%{opacity:1}}
+.grain{position:fixed; inset:-60px; pointer-events:none; z-index:65; opacity:.055; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grainShift .8s steps(4) infinite}
+@keyframes grainShift{0%{transform:translate(0,0)}25%{transform:translate(-22px,14px)}50%{transform:translate(16px,-20px)}75%{transform:translate(-12px,-8px)}100%{transform:translate(0,0)}}
+.jumpscare{position:fixed; inset:0; z-index:95; display:grid; place-items:center; pointer-events:none; opacity:0;
+  background:radial-gradient(ellipse at center, transparent 30%, rgba(60,0,4,.55) 100%)}
+.jumpscare svg{width:min(72vw,430px); height:auto; filter:drop-shadow(0 0 34px rgba(232,68,58,.75))}
+.jumpscare.go{animation:jumpGo .55s ease forwards}
+@keyframes jumpGo{0%{opacity:0; transform:scale(.62)}16%{opacity:1; transform:scale(1.14)}68%{opacity:1; transform:scale(1.2)}100%{opacity:0; transform:scale(1.34)}}
+
 @media (max-width:940px){
   .menu-hero{grid-template-columns:1fr}
   .cover{min-height:300px; height:38vh}
@@ -315,6 +349,11 @@ h1,h2,h3{font-family:"Cinzel",serif; margin:0}
           <button class="btn-start" id="btnStart">Entra nella casa</button>
           <button class="btn-ghost" id="btnHelpMenu">Come si gioca</button>
         </div>
+        <div class="audio-row">
+          <button class="btn-ghost" id="btnSoundMenu" aria-pressed="true">Audio: acceso</button>
+          <label class="vol">Volume <input type="range" id="volRange" min="0" max="100" value="85" aria-label="Volume audio"></label>
+          <span class="audio-hint">Cuffie consigliate: passi e battito dicono quanto è vicino.</span>
+        </div>
         <div class="best-line" id="bestLine"></div>
       </div>
     </div>
@@ -342,6 +381,7 @@ h1,h2,h3{font-family:"Cinzel",serif; margin:0}
       <div>
         <div class="board-frame" id="boardFrame">
           <div class="board" id="board" role="grid" aria-label="Mappa della casa"></div>
+          <div class="board-light" id="boardLight"></div>
           <div class="flash" id="flash"></div>
         </div>
         <div class="board-caption">
@@ -399,7 +439,7 @@ h1,h2,h3{font-family:"Cinzel",serif; margin:0}
         </div>
 
         <div class="side-tools">
-          <button id="btnSound">Audio: spento</button>
+          <button id="btnSound" aria-pressed="true">Audio: acceso</button>
           <button id="btnHelpGame">Regole</button>
           <button id="btnQuit">Abbandona</button>
         </div>
@@ -408,6 +448,8 @@ h1,h2,h3{font-family:"Cinzel",serif; margin:0}
   </section>
 </div>
 
+<div class="grain" aria-hidden="true"></div>
+<div class="jumpscare" id="jumpscare" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <div class="overlay hidden" id="helpOverlay">
@@ -426,6 +468,8 @@ h1,h2,h3{font-family:"Cinzel",serif; margin:0}
       <li><b>Nasconditi</b> a torcia spenta per fargli perdere le tue tracce. Muoversi o attaccare ti scopre.</li>
       <li><b>Combatti</b> solo se serve: in mischia da vicino, o sparando da lontano se hai munizioni.
         Se riduci l'Orrore a 0, viene <b>bandito per alcuni turni</b> — ma torna, e più arrabbiato.</li>
+      <li><b>Ascolta la casa:</b> il battito accelera e i passi si fanno stereo quando l'Orrore è vicino;
+        scricchiolii e sussurri avvisano che la sanità sta cedendo. Tasto <b>M</b> per silenziare.</li>
       <li><b>Salute o sanità a zero = fine.</b> La sanità cala al buio, vicino all'Orrore e davanti a certe cose.
         Sotto 4 di sanità le mani tremano: −1 a tutti i tiri.</li>
     </ul>
@@ -528,49 +572,228 @@ function icon(name, color){
 }
 
 /* ================= AUDIO (sintetizzato) ================= */
-var audio = { ctx:null, on:false };
+var audio = { ctx:null, on:true, volume:0.85, master:null, amb:null, ambStarted:false };
+function vibrate(pattern){ try{ if (navigator.vibrate) navigator.vibrate(pattern); }catch(e){} }
+function reducedMotion(){ return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
 function audioInit(){
   if (!audio.ctx){
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     audio.ctx = new AC();
+    var comp = audio.ctx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.ratio.value = 8;
+    comp.connect(audio.ctx.destination);
+    audio.master = audio.ctx.createGain();
+    audio.master.gain.value = audio.on ? audio.volume : 0;
+    audio.master.connect(comp);
   }
   if (audio.ctx.state === "suspended") audio.ctx.resume();
   return true;
 }
-function tone(freq, dur, type, vol, slideTo){
+function ensureAudio(){ if (audio.on && audioInit()) startAmbience(); }
+function out(node, pan){
+  if (pan && audio.ctx.createStereoPanner){
+    var p = audio.ctx.createStereoPanner();
+    p.pan.value = clamp(pan, -1, 1);
+    node.connect(p); p.connect(audio.master);
+  } else node.connect(audio.master);
+}
+function tone(freq, dur, type, vol, slideTo, pan){
   if (!audio.on || !audio.ctx) return;
   var t = audio.ctx.currentTime, o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
   o.type = type || "sine"; o.frequency.setValueAtTime(freq, t);
   if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
   g.gain.setValueAtTime(vol || 0.08, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(audio.ctx.destination); o.start(t); o.stop(t + dur);
+  o.connect(g); out(g, pan); o.start(t); o.stop(t + dur);
 }
-function noiseBurst(dur, vol, freq){
+function noiseBuffer(dur){
+  var len = Math.max(1, Math.floor(audio.ctx.sampleRate * dur));
+  var buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate), d = buf.getChannelData(0), last = 0;
+  for (var i = 0; i < len; i++){ var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = w * 0.55 + last * 2.2; }
+  return buf;
+}
+function noiseBurst(dur, vol, freq, pan, type){
   if (!audio.on || !audio.ctx) return;
-  var t = audio.ctx.currentTime, len = Math.floor(audio.ctx.sampleRate * dur);
-  var buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate), d = buf.getChannelData(0);
-  for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-  var src = audio.ctx.createBufferSource(); src.buffer = buf;
-  var f = audio.ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq || 900;
-  var g = audio.ctx.createGain(); g.gain.value = vol || 0.12;
-  src.connect(f); f.connect(g); g.connect(audio.ctx.destination); src.start(t);
+  var t = audio.ctx.currentTime;
+  var src = audio.ctx.createBufferSource(); src.buffer = noiseBuffer(dur);
+  var f = audio.ctx.createBiquadFilter(); f.type = type || "lowpass"; f.frequency.value = freq || 900;
+  if (type === "bandpass") f.Q.value = 1.1;
+  var g = audio.ctx.createGain();
+  g.gain.setValueAtTime(vol || 0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); out(g, pan); src.start(t);
+}
+/* --- suoni d'atmosfera --- */
+function creak(vol, pan){
+  if (!audio.on || !audio.ctx) return;
+  var t = audio.ctx.currentTime, o = audio.ctx.createOscillator(), f = audio.ctx.createBiquadFilter(), g = audio.ctx.createGain();
+  o.type = "sawtooth";
+  var base = 90 + Math.random() * 90;
+  o.frequency.setValueAtTime(base, t);
+  o.frequency.exponentialRampToValueAtTime(base * (0.55 + Math.random() * 0.3), t + 0.75);
+  f.type = "bandpass"; f.frequency.value = 520 + Math.random() * 500; f.Q.value = 9;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol || 0.045, t + 0.18);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+  o.connect(f); f.connect(g); out(g, pan || (Math.random() * 1.6 - 0.8));
+  o.start(t); o.stop(t + 0.9);
+}
+function drip(){
+  var pan = Math.random() * 1.6 - 0.8;
+  tone(980 + Math.random() * 260, 0.16, "sine", 0.045, 610, pan);
+  setTimeout(function(){ tone(880, 0.14, "sine", 0.018, 560, pan); }, 290);
+}
+function thud(vol){ tone(49, 0.55, "sine", vol || 0.13, 30); noiseBurst(0.3, 0.05, 220); }
+function thunder(){
+  if (!audio.on || !audio.ctx) return;
+  var t = audio.ctx.currentTime;
+  var src = audio.ctx.createBufferSource(); src.buffer = noiseBuffer(2.6);
+  var f = audio.ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 150;
+  var g = audio.ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.20, t + 0.25);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+  src.connect(f); f.connect(g); g.connect(audio.master); src.start(t);
+  if (S && !$("game").classList.contains("hidden") && !reducedMotion()){
+    var flash = $("flash");
+    flash.style.background = "radial-gradient(ellipse at center, rgba(220,228,255,.5), rgba(160,175,230,.12) 70%)";
+    flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
+    setTimeout(function(){ flash.style.background = ""; }, 700);
+  }
+}
+function whisper(){
+  var pan = Math.random() * 1.8 - 0.9;
+  noiseBurst(0.85, 0.035, 1750, pan, "bandpass");
+  setTimeout(function(){ noiseBurst(0.6, 0.026, 1450, -pan, "bandpass"); }, 520);
+}
+function screech(){
+  tone(1450, 0.55, "sawtooth", 0.045, 480);
+  tone(1760, 0.5, "sawtooth", 0.032, 620);
+  noiseBurst(0.45, 0.07, 5200);
+}
+function stinger(){
+  [220, 233, 311].forEach(function(f){ tone(f, 0.95, "triangle", 0.045, f * 0.94); });
+  thud(0.1);
+}
+function jumpscare(){
+  if (reducedMotion()) return;
+  var el = $("jumpscare");
+  el.classList.remove("go"); void el.offsetWidth; el.classList.add("go");
+  vibrate([150, 40, 150]);
+}
+/* --- soundscape continuo: drone, vento, tensione, sussurri --- */
+function loopNoise(freq, type, q){
+  var src = audio.ctx.createBufferSource();
+  src.buffer = noiseBuffer(4); src.loop = true;
+  var f = audio.ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
+  var g = audio.ctx.createGain(); g.gain.value = 0;
+  src.connect(f); f.connect(g); g.connect(audio.master); src.start();
+  return { src:src, filter:f, gain:g };
+}
+function lfo(param, rate, depth){
+  var o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
+  o.frequency.value = rate; g.gain.value = depth;
+  o.connect(g); g.connect(param); o.start();
+}
+function startAmbience(){
+  if (!audio.ctx || audio.ambStarted) return;
+  audio.ambStarted = true;
+  var ctx = audio.ctx;
+  var droneGain = ctx.createGain(); droneGain.gain.value = 0;
+  var droneFilter = ctx.createBiquadFilter(); droneFilter.type = "lowpass"; droneFilter.frequency.value = 240;
+  droneFilter.connect(droneGain); droneGain.connect(audio.master);
+  [[49, "sine", 0.6], [73.4, "sine", 0.34], [98.5, "triangle", 0.13]].forEach(function(cfg){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = cfg[1]; o.frequency.value = cfg[0]; g.gain.value = cfg[2];
+    o.connect(g); g.connect(droneFilter); o.start();
+  });
+  lfo(droneGain.gain, 0.07, 0.004);
+  var wind = loopNoise(420, "bandpass", 0.6);
+  lfo(wind.filter.frequency, 0.05, 170);
+  lfo(wind.gain.gain, 0.09, 0.005);
+  var tensionGain = ctx.createGain(); tensionGain.gain.value = 0; tensionGain.connect(audio.master);
+  [466.2, 493.9, 622.3].forEach(function(fr){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = fr; g.gain.value = 0.33;
+    o.connect(g); g.connect(tensionGain); o.start();
+  });
+  lfo(tensionGain.gain, 0.6, 0.0025);
+  var whisp = loopNoise(1800, "bandpass", 2.2);
+  lfo(whisp.gain.gain, 0.23, 0.003);
+  audio.amb = { drone:droneGain.gain, wind:wind.gain.gain, tension:tensionGain.gain, whisper:whisp.gain.gain };
+  updateAudioState();
+  scheduleAmbience();
+}
+function scheduleAmbience(){
+  setTimeout(function(){
+    if (audio.on && audio.ctx){
+      var inGame = S && !$("game").classList.contains("hidden") && !S.over;
+      var r = Math.random();
+      if (inGame && S.san <= 4 && r < 0.4) whisper();
+      else if (r < 0.42) creak();
+      else if (r < 0.62) drip();
+      else if (r < 0.78) thud(0.07);
+      else if (r < 0.88) thunder();
+      else creak(0.06);
+    }
+    scheduleAmbience();
+  }, 5000 + Math.random() * 9000);
+}
+function updateAudioState(){
+  if (!audio.ctx || !audio.amb) return;
+  var t = audio.ctx.currentTime, inGame = S && !$("game").classList.contains("hidden");
+  var drone = 0.011, wind = 0.013, tension = 0, whisp = 0;
+  if (inGame && !S.over){
+    var d = dist(S.player, S.monster);
+    drone = 0.016 + (S.banished === 0 && d <= 2 ? 0.009 : 0);
+    wind = S.torch ? 0.015 : 0.021;
+    if (S.banished === 0) tension = d <= 1 ? 0.026 : d === 2 ? 0.017 : d === 3 ? 0.011 : d === 4 ? 0.007 : d === 5 ? 0.004 : 0.002;
+    whisp = S.san <= 3 ? 0.013 : S.san <= 5 ? 0.005 : 0;
+  }
+  audio.amb.drone.setTargetAtTime(drone, t, 0.6);
+  audio.amb.wind.setTargetAtTime(wind, t, 0.6);
+  audio.amb.tension.setTargetAtTime(tension, t, 0.35);
+  audio.amb.whisper.setTargetAtTime(whisp, t, 0.6);
+}
+function heartLoop(){
+  var delay = 1700;
+  if (audio.on && audio.ctx && S && !S.over && S.banished === 0 &&
+      !$("game").classList.contains("hidden")){
+    var d = dist(S.player, S.monster);
+    if (d <= 4){
+      sfx.heart(d <= 1 ? 0.30 : d === 2 ? 0.23 : d === 3 ? 0.16 : 0.10);
+      delay = [0, 610, 810, 1070, 1380][d];
+    }
+  }
+  setTimeout(heartLoop, delay);
 }
 var sfx = {
   dice:function(){ noiseBurst(0.09,0.10,2400); setTimeout(function(){noiseBurst(0.07,0.08,2000);},110); },
   step:function(){ noiseBurst(0.06,0.05,500); },
-  monStep:function(){ tone(58,0.22,"sine",0.16,38); noiseBurst(0.1,0.05,300); },
+  monStep:function(pan, vol){ tone(58,0.24,"sine",vol || 0.16,38,pan); noiseBurst(0.11,(vol || 0.16)*0.35,300,pan); },
   hit:function(){ noiseBurst(0.25,0.22,700); tone(90,0.3,"sawtooth",0.10,45); },
   hurt:function(){ tone(220,0.35,"sawtooth",0.12,70); noiseBurst(0.2,0.14,900); },
   pickup:function(){ tone(660,0.14,"sine",0.07); setTimeout(function(){tone(990,0.2,"sine",0.07);},110); },
   seal:function(){ tone(392,0.4,"triangle",0.1); setTimeout(function(){tone(587,0.5,"triangle",0.1);},150); setTimeout(function(){tone(784,0.7,"triangle",0.09);},320); },
   shot:function(){ noiseBurst(0.28,0.3,3500); tone(70,0.25,"square",0.12,40); },
   growl:function(){ tone(75,0.9,"sawtooth",0.09,48); tone(112,0.9,"sawtooth",0.05,66); },
-  heart:function(){ tone(52,0.16,"sine",0.22,40); setTimeout(function(){tone(48,0.13,"sine",0.16,38);},190); },
+  heart:function(vol){ var v = vol || 0.2; tone(52,0.16,"sine",v,40); setTimeout(function(){tone(48,0.13,"sine",v*0.72,38);},190); },
   win:function(){ [392,523,659,784].forEach(function(f,i){ setTimeout(function(){tone(f,0.7,"triangle",0.09);}, i*190); }); },
-  lose:function(){ tone(196,1.4,"triangle",0.11,49); }
+  lose:function(){ tone(196,1.6,"triangle",0.11,49); thud(0.16); },
+  click:function(){ tone(620,0.05,"sine",0.03); },
+  select:function(){ tone(440,0.1,"triangle",0.05); setTimeout(function(){tone(659,0.16,"triangle",0.05);},80); },
+  door:function(){ creak(0.09,0); setTimeout(function(){ noiseBurst(0.05,0.09,2600); thud(0.12); },650); },
+  rummage:function(){ noiseBurst(0.14,0.09,750); setTimeout(function(){noiseBurst(0.12,0.07,620);},170); setTimeout(function(){noiseBurst(0.16,0.08,840);},340); },
+  breath:function(){ noiseBurst(0.7,0.045,520,0,"bandpass"); },
+  whoosh:function(){ noiseBurst(0.26,0.09,1900,0,"bandpass"); },
+  torchClick:function(on){ noiseBurst(0.04,0.1,3200); if (on) tone(1350,0.12,"square",0.012,900); },
+  heal:function(){ tone(523,0.25,"sine",0.06); setTimeout(function(){tone(659,0.35,"sine",0.06);},150); },
+  pill:function(){ noiseBurst(0.05,0.08,2400); tone(392,0.3,"sine",0.05); },
+  batteryIn:function(){ noiseBurst(0.05,0.09,2000); tone(180,0.22,"square",0.03,360); },
+  whisper:whisper, screech:screech, stinger:stinger, creak:creak, thud:thud
 };
+
 
 /* ================= STATO ================= */
 var selSurvivor = 0, selDiff = 1;
@@ -631,6 +854,8 @@ function newGame(){
     banished:0, banishCount:0, lastNoise:null, wanderTarget:null,
     explored:{}, searched:{}, shots:0, searches:0, hitsTaken:0
   };
+  ensureAudio();
+  document.body.classList.remove("lowhp");
   $("menu").classList.add("hidden");
   $("endOverlay").classList.add("hidden");
   $("game").classList.remove("hidden");
@@ -641,6 +866,8 @@ function newGame(){
   log("Ti svegli sul pavimento freddo. La porta è sigillata: servono 3 Sigilli di cera.", "warn");
   log("Da qualche parte, sopra di te, qualcosa smette di respirare. Poi ricomincia. Più vicino.", "bad");
   toast("Trova i 3 Sigilli. Poi scappa dalla porta in alto a destra.");
+  sfx.door();
+  setTimeout(thunder, 900);
   updateExplored();
   render();
   window.scrollTo(0, 0);
@@ -696,6 +923,13 @@ function reachable(x,y){
 function render(){
   if (!S) return;
   updateExplored();
+  var bl = $("boardLight");
+  bl.style.setProperty("--lx", ((S.player.x + 0.5) / W * 100) + "%");
+  bl.style.setProperty("--ly", ((S.player.y + 0.5) / H * 100) + "%");
+  bl.className = "board-light" + (S.torch ? "" : " off");
+  document.body.classList.toggle("lowhp", S.hp <= 3 && !S.over);
+  $("boardFrame").classList.toggle("lowsan", S.san <= 3 && !S.over);
+  updateAudioState();
   /* HUD */
   $("hpNum").textContent = S.hp + "/" + S.hpMax;
   $("hpNum").className = S.hp <= 3 ? "low" : "";
@@ -887,6 +1121,8 @@ function checkPickups(){
       S.seals.splice(i,1);
       S.sealsFound++;
       sfx.seal();
+      sfx.whisper();
+      vibrate(50);
       log("Sigillo di cera recuperato (" + S.sealsFound + "/3). È caldo, come pelle.", "good");
       toast(S.sealsFound >= 3 ? "Tutti i sigilli! Corri alla porta in alto a destra!"
         : "Sigillo " + S.sealsFound + " su 3. Ne mancano " + (3 - S.sealsFound) + ".");
@@ -915,20 +1151,20 @@ function tryMove(dx, dy){
   if (S.hidden){ S.hidden = false; log("Esci dal nascondiglio.", "warn"); }
   S.player.x = nx; S.player.y = ny;
   sfx.step();
+  if (Math.random() < 0.16) sfx.creak(0.035);
   checkPickups();
   if (nx===EXIT.x && ny===EXIT.y){
     if (S.sealsFound >= 3){ render(); endGame(true); return; }
     log("La porta è sigillata dalla cera: mancano " + (3 - S.sealsFound) + " sigilli.", "warn");
     toast("Porta sigillata: mancano " + (3 - S.sealsFound) + " sigilli.");
   }
-  if (dist(S.player, S.monster) <= 2 && S.banished===0) sfx.heart();
   render();
 }
 async function actSearch(){
   if (!S || S.busy || S.over || S.pa <= 0) return;
   var k = key(S.player.x, S.player.y);
   if (tileAt(S.player.x,S.player.y) !== "F" || S.searched[k]) return;
-  spendPa(1); S.searches++; makeNoise();
+  spendPa(1); S.searches++; makeNoise(); sfx.rummage();
   if (S.hidden) S.hidden = false;
   var mod = S.surv.bonus.search + (S.torch ? 0 : -1) + sanityPenalty();
   var r = await roll("Cerca in: " + (FURNITURE_NAMES[k]||"mobile") +
@@ -960,10 +1196,12 @@ async function actHide(){
   var r = await roll("Nasconditi" + (S.torch ? " (torcia accesa!)" : ""), mod, 4, false);
   if (r.ok){
     S.hidden = true;
+    sfx.breath();
     log(S.torch ? "Ti accucci nell'ombra, ma la torcia ti tradisce: spegnila."
       : "Smetti di esistere. Il buio ti accoglie.", "good");
   } else {
     makeNoise();
+    sfx.creak(0.08, 0);
     log("Un'asse scricchiola sotto di te. Ora sa dove sei.", "bad");
   }
   render();
@@ -979,7 +1217,8 @@ async function damageMonster(amount, how){
     log("L'Orrore si dissolve urlando " + how + ". Bandito per " + S.banished +
       " turni — ma tornerà più forte.", "good");
     toast("Orrore bandito per " + S.banished + " turni. Approfittane!");
-    sfx.growl();
+    sfx.screech();
+    vibrate(90);
   } else {
     log("Colpisci l'Orrore " + how + ": −" + amount + " (gli restano " + S.monHp + ").", "good");
   }
@@ -991,7 +1230,7 @@ async function actAttack(){
   var mod = S.surv.bonus.attack + sanityPenalty();
   var r = await roll("Attacco in mischia", mod, 4, false);
   if (r.ok) await damageMonster(Math.max(2, r.total - 2), "con tutto quello che hai");
-  else { log("Colpisci il vuoto dove un attimo fa c'era la sua faccia.", "bad"); sfx.growl(); }
+  else { log("Colpisci il vuoto dove un attimo fa c'era la sua faccia.", "bad"); sfx.whoosh(); sfx.growl(); }
   render();
 }
 async function actShoot(){
@@ -1009,7 +1248,7 @@ function actTorch(){
   if (!S || S.busy || S.over) return;
   if (!S.torch && S.battery <= 0){ toast("Batteria scarica. Cerca una batteria nei mobili."); return; }
   S.torch = !S.torch;
-  tone(S.torch ? 880 : 440, 0.07, "square", 0.04);
+  sfx.torchClick(S.torch);
   log(S.torch ? "Accendi la torcia. La luce è una promessa — e un faro per lui."
     : "Spegni la torcia. Il buio ti nasconde e ti morde la mente.", "warn");
   render();
@@ -1017,6 +1256,7 @@ function actTorch(){
 function actWait(){
   if (!S || S.busy || S.over || S.pa <= 0) return;
   spendPa(1);
+  sfx.breath();
   if (S.san < S.sanMax){ S.san++; log("Trattieni il fiato e conti fino a dieci. Sanità +1.", "good"); }
   else log("Aspetti. La casa aspetta con te.", "warn");
   render();
@@ -1038,12 +1278,15 @@ function useItem(id){
     S.banished = S.diff.banish + 1; S.banishCount++;
     log("Sollevi il talismano: l'Orrore indietreggia come bruciato e sparisce nei muri. Bandito per " + S.banished + " turni.", "good");
     toast("Talismano usato: Orrore bandito per " + S.banished + " turni.");
-    sfx.seal();
   } else used = false;
   if (!used) return;
   S.inv[id]--;
   spendPa(1);
-  sfx.pickup();
+  if (id === "medikit") sfx.heal();
+  else if (id === "sedativo") sfx.pill();
+  else if (id === "batteria") sfx.batteryIn();
+  else if (id === "talismano"){ sfx.seal(); sfx.screech(); }
+  else sfx.pickup();
   render();
 }
 function checkSanityDeath(){
@@ -1076,12 +1319,14 @@ function bfsNext(from, target){
   return null;
 }
 async function monsterAttack(){
+  sfx.screech();
   var r = await roll("L'Orrore attacca", 0, S.diff.atkNeed, true);
   if (r.ok){
     var dmg = S.diff.dmg + (r.value === 6 ? 1 : 0);
     S.hp -= dmg; S.hitsTaken++;
     S.hidden = false;
     sfx.hurt();
+    jumpscare();
     var flash = $("flash"), frame = $("boardFrame");
     flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
     frame.classList.remove("shake"); void frame.offsetWidth; frame.classList.add("shake");
@@ -1103,6 +1348,7 @@ async function endTurn(){
   if (!S || S.busy || S.over) return;
   S.busy = true; S.monsterTurn = true;
   render();
+  sfx.thud(0.07);
   await sleep(380);
 
   /* Costi di fine turno */
@@ -1120,7 +1366,6 @@ async function endTurn(){
   if (S.banished === 0 && dist(S.player, S.monster) <= 2){
     S.san -= 1;
     log("È troppo vicino: il suo respiro ti entra in testa. Sanità −1.", "bad");
-    sfx.heart();
   }
   render();
   if (checkSanityDeath()){ S.busy = false; S.monsterTurn = false; return; }
@@ -1130,6 +1375,7 @@ async function endTurn(){
   if (Math.random() < 0.18){
     var ev = EVENTS[rand(EVENTS.length)];
     log(ev.text, ev.cls);
+    if (ev.cls === "good") sfx.breath(); else sfx.stinger();
     if (ev.san) S.san = clamp(S.san + ev.san, 0, S.sanMax);
     if (ev.bat) S.battery = clamp(S.battery + ev.bat, 0, 100);
     if (ev.distract) distracted = true;
@@ -1147,7 +1393,8 @@ async function endTurn(){
       S.monster = { x:spot.x, y:spot.y };
       log("Un urlo attraversa i muri: l'Orrore è tornato nella casa.", "bad");
       toast("L'Orrore è tornato.");
-      sfx.growl();
+      sfx.screech();
+      jumpscare();
     } else {
       log("Lontano, qualcosa graffia per rientrare. Bandito ancora per " + S.banished + " turni.", "warn");
     }
@@ -1174,8 +1421,9 @@ async function endTurn(){
       if (!next) break;
       if (next.x === S.player.x && next.y === S.player.y) break;
       S.monster = next;
-      if (dist(S.player, S.monster) <= 4) sfx.monStep();
-      if (dist(S.player, S.monster) <= 2) sfx.heart();
+      var md = dist(S.player, S.monster);
+      if (md <= 6) sfx.monStep(clamp((S.monster.x - S.player.x) / 4, -1, 1),
+        md <= 1 ? 0.24 : md === 2 ? 0.19 : md === 3 ? 0.14 : md === 4 ? 0.10 : 0.06);
       render();
       await sleep(360);
       if (dist(S.player, S.monster) === 1 && knows) break;
@@ -1230,7 +1478,9 @@ function endGame(won, cause){
     stat(S.turn, "Turni") + stat(S.sealsFound + "/3", "Sigilli") +
     stat(S.banishCount, "Volte bandito") + stat(S.searches, "Ricerche") +
     stat(S.hitsTaken, "Colpi subiti") + stat(score, "Punteggio");
-  if (won) sfx.win(); else sfx.lose();
+  document.body.classList.remove("lowhp");
+  if (won){ sfx.win(); sfx.door(); } else { sfx.screech(); sfx.lose(); jumpscare(); }
+  updateAudioState();
   setTimeout(function(){ $("endOverlay").classList.remove("hidden"); }, won ? 500 : 900);
   updateBestLine();
 }
@@ -1260,9 +1510,9 @@ function renderMenu(){
 }
 document.addEventListener("click", function(e){
   var survBtn = e.target.closest("[data-surv]");
-  if (survBtn){ selSurvivor = +survBtn.getAttribute("data-surv"); renderMenu(); return; }
+  if (survBtn){ selSurvivor = +survBtn.getAttribute("data-surv"); ensureAudio(); sfx.select(); renderMenu(); return; }
   var diffBtn = e.target.closest("[data-diff]");
-  if (diffBtn){ selDiff = +diffBtn.getAttribute("data-diff"); renderMenu(); return; }
+  if (diffBtn){ selDiff = +diffBtn.getAttribute("data-diff"); ensureAudio(); sfx.select(); renderMenu(); return; }
   var tile = e.target.closest(".tile");
   if (tile && S && !$("game").classList.contains("hidden")){
     var x = +tile.getAttribute("data-x"), y = +tile.getAttribute("data-y");
@@ -1286,17 +1536,21 @@ $("btnMenu").addEventListener("click", function(){
   $("endOverlay").classList.add("hidden");
   $("game").classList.add("hidden");
   $("menu").classList.remove("hidden");
+  document.body.classList.remove("lowhp");
+  updateAudioState();
   window.scrollTo({top:0});
 });
 $("btnQuit").addEventListener("click", function(){
   if (S && S.busy) return;
   $("game").classList.add("hidden");
   $("menu").classList.remove("hidden");
+  document.body.classList.remove("lowhp");
+  updateAudioState();
   window.scrollTo({top:0});
   toast("Hai abbandonato la casa. Lei non ha abbandonato te.");
 });
-$("btnHelpMenu").addEventListener("click", function(){ $("helpOverlay").classList.remove("hidden"); });
-$("btnHelpGame").addEventListener("click", function(){ $("helpOverlay").classList.remove("hidden"); });
+$("btnHelpMenu").addEventListener("click", function(){ ensureAudio(); sfx.click(); $("helpOverlay").classList.remove("hidden"); });
+$("btnHelpGame").addEventListener("click", function(){ sfx.click(); $("helpOverlay").classList.remove("hidden"); });
 $("btnHelpClose").addEventListener("click", function(){ $("helpOverlay").classList.add("hidden"); });
 $("helpOverlay").addEventListener("click", function(e){
   if (e.target === this) this.classList.add("hidden");
@@ -1309,24 +1563,51 @@ $("actTorch").addEventListener("click", actTorch);
 $("actWait").addEventListener("click", actWait);
 $("btnEnd").addEventListener("click", endTurn);
 $("dpadCenter").addEventListener("click", endTurn);
-$("btnSound").addEventListener("click", function(){
-  if (!audio.on){
-    if (audioInit()){
-      audio.on = true;
-      this.textContent = "Audio: acceso";
-      sfx.heart();
-      toast("Audio acceso: ascolta i passi. E il cuore.");
-    } else toast("Audio non disponibile su questo dispositivo.");
-  } else {
+function updateSoundButtons(){
+  var label = "Audio: " + (audio.on ? "acceso" : "spento");
+  $("btnSound").textContent = label;
+  $("btnSound").setAttribute("aria-pressed", audio.on);
+  $("btnSoundMenu").textContent = label;
+  $("btnSoundMenu").setAttribute("aria-pressed", audio.on);
+}
+function toggleAudio(){
+  if (audio.on){
     audio.on = false;
-    this.textContent = "Audio: spento";
+    if (audio.master) audio.master.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.08);
+    toast("Audio spento. La casa, però, continua a respirare.");
+  } else {
+    audio.on = true;
+    if (audioInit()){
+      startAmbience();
+      audio.master.gain.setTargetAtTime(audio.volume, audio.ctx.currentTime, 0.08);
+      sfx.heart(0.22);
+      toast("Audio acceso: ascolta i passi. E il cuore.");
+    } else {
+      audio.on = false;
+      toast("Audio non disponibile su questo dispositivo.");
+    }
   }
+  updateSoundButtons();
+  updateAudioState();
+}
+$("btnSound").addEventListener("click", toggleAudio);
+$("btnSoundMenu").addEventListener("click", toggleAudio);
+$("volRange").addEventListener("input", function(){
+  audio.volume = (+this.value) / 100;
+  ensureAudio();
+  if (audio.master && audio.on)
+    audio.master.gain.setTargetAtTime(audio.volume, audio.ctx.currentTime, 0.05);
 });
+document.addEventListener("pointerdown", function(){ ensureAudio(); }, { once:true });
+document.addEventListener("keydown", function(){ ensureAudio(); }, { once:true });
+$("jumpscare").innerHTML = icon("monster");
+heartLoop();
 document.addEventListener("keydown", function(e){
   if (e.key === "Escape"){
     $("helpOverlay").classList.add("hidden");
     return;
   }
+  if (e.key.toLowerCase() === "m" && !e.metaKey && !e.ctrlKey){ toggleAudio(); return; }
   if (!S || $("game").classList.contains("hidden")) return;
   if (!$("helpOverlay").classList.contains("hidden")) return;
   if (!$("endOverlay").classList.contains("hidden")) return;
@@ -1345,6 +1626,7 @@ document.addEventListener("keydown", function(e){
 });
 renderMenu();
 updateBestLine();
+updateSoundButtons();
 </script>
 </body>
 </html>

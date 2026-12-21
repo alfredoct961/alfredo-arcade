@@ -6,6 +6,8 @@ Scegli tra 3 sopravvissuti (Elena, Marco, Sara) e 3 difficoltà, esplora una vil
 
 Le azioni rischiose si risolvono con 1d6 più bonus: cerca nei mobili, nasconditi a torcia spenta, combatti in mischia o spara, usa medikit, sedativi, batterie e talismani, e gestisci salute e sanità mentale tra eventi casuali e diario narrativo.
 
+Audio sintetizzato via WebAudio, acceso di default al primo tocco: soundscape ambientale con vento, scricchiolii, tuoni e sussurri, battito cardiaco e passi dell'Orrore in stereo in base a distanza e direzione, effetti per azioni e jumpscare. Volume regolabile dal menu, tasto M per silenziare. Luce della torcia che segue il giocatore, grana filmica e vibrazione su mobile ai colpi.
+
 ## Come giocarlo
 
 Apri `index.html` in un browser. È un unico file autonomo, senza build né dipendenze da installare.
