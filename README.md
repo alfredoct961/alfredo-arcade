@@ -11,8 +11,6 @@ La pagina principale è la libreria: clicca una scheda ed entri nel gioco.
 | Gioco | Tipo | Cartella |
 |---|---|---|
 | **Pulse Void** | Arena musicale di sopravvivenza in tempo reale: ondate, boss ogni 5 ondate, potenziamenti, musica generativa e Onda Armonica | `giochi/pulse-void/` |
-| **Indovina il film** | Quiz di cinema 2000-oggi, 10 domande a round, 1-2 giocatori | `giochi/indovina-il-film/` |
-| **Cosa giochiamo stasera?** | Pesca un gioco da tavolo dalla collezione di Alfredo, con filtri | `giochi/cosa-giochiamo-stasera/` |
 | **La Casa che Respira** (archivio) | Primo prototipo: horror survival a turni con dadi e torcia | `giochi/la-casa-che-respira/` |
 
 ## Struttura
