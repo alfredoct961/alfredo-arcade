@@ -1,26 +1,28 @@
-# Pulse Void
+# Alfredo Arcade — Mini Libreria Giochi
 
-Arena musicale di sopravvivenza in tempo reale su canvas, sviluppata con Alfredo.
+Raccolta di giochi sviluppati con Alfredo, giocabili subito nel browser.
 
-Piloti una navicella in un'arena con eclissi-vinile centrale, aurore e parallasse. Ondate infinite con 4 tipi di nemici, boss nave-madre ogni 5 ondate, gemme-nota, salita di livello con scelta tra 3 potenziamenti, combo, minimappa, particelle e 3 difficoltà.
+**Gioca qui: https://alfredoct961.github.io/horror-survival-a-turni/**
 
-La musica è generativa e a strati (pad, basso, batteria, arpeggi e melodia) e cresce con ondate e boss: ogni uccisione suona una nota, uccidere a tempo carica la Risonanza, che esplode in Onda Armonica con slow-motion. Volumi di musica ed effetti separati.
+La pagina principale è la libreria: clicca una scheda ed entri nel gioco.
 
-## Controlli
+## Giochi
 
-- Telefono: pollice sinistro per muoverti, pollice destro per mirare e sparare, pulsante SCATTA. Mira assistita attiva di default.
-- Computer: WASD per muoverti, mouse per mirare e sparare, spazio per scattare.
+| Gioco | Tipo | Cartella |
+|---|---|---|
+| **Pulse Void** | Arena musicale di sopravvivenza in tempo reale: ondate, boss ogni 5 ondate, potenziamenti, musica generativa e Onda Armonica | `giochi/pulse-void/` |
+| **Indovina il film** | Quiz di cinema 2000-oggi, 10 domande a round, 1-2 giocatori | `giochi/indovina-il-film/` |
+| **Cosa giochiamo stasera?** | Pesca un gioco da tavolo dalla collezione di Alfredo, con filtri | `giochi/cosa-giochiamo-stasera/` |
+| **La Casa che Respira** (archivio) | Primo prototipo: horror survival a turni con dadi e torcia | `giochi/la-casa-che-respira/` |
 
-## Come giocarlo
+## Struttura
 
-Apri `index.html` in un browser, oppure gioca la versione pubblicata: https://alfredoct961.github.io/horror-survival-a-turni/
+- `index.html` — la libreria (pagina principale su GitHub Pages)
+- `giochi/<nome>/index.html` — ogni gioco è un file autonomo nella sua cartella
+- `LICENSE-kenney.txt` — licenza degli sprite Kenney CC0 usati in Pulse Void
 
-È un unico file autonomo, senza build né dipendenze da installare.
-
-## Crediti asset
-
-Sprite derivati dai pacchetti Kenney "Space Shooter (Remastered)" e "Alien UFO pack" (www.kenney.nl), licenza CC0 1.0. Dettagli in `LICENSE-kenney.txt`. Alcuni sprite sono ruotati, ridipinti e ricomposti per Pulse Void e incorporati in `index.html`.
+Ogni nuovo gioco si aggiunge con una cartella in `giochi/` e una scheda nella libreria.
 
 ## Sviluppo
 
-Il gioco viene sviluppato come spazio Muse e sincronizzato in questo repository a ogni versione stabile: lo spazio è la versione giocabile, questo repository conserva il codice sorgente e la sua storia.
+I giochi vengono sviluppati come spazi Muse e sincronizzati in questo repository a ogni versione stabile.

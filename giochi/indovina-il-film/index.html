@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Indovina il film 2000-oggi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      :root{
+        --bg:#0a0a0f;
+        --bg2:#12121a;
+        --panel:#171722;
+        --panel2:#1e1e2c;
+        --gold:#f2c230;
+        --gold2:#ffdf6b;
+        --red:#c1272d;
+        --red-bright:#e5484d;
+        --green:#22c55e;
+        --green-bg:#123524;
+        --red-bg:#3d1517;
+        --text:#f8f5ec;
+        --muted:#a8a3b3;
+        --border:#2a2a3a;
+        --radius:20px;
+        color-scheme: dark;
+      }
+      *{box-sizing:border-box}
+      html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+      body{
+        min-height:100dvh;
+        background:
+          radial-gradient(900px 500px at 50% -10%, rgba(242,194,48,.14), transparent 60%),
+          radial-gradient(700px 400px at 90% 110%, rgba(193,39,45,.18), transparent 60%),
+          linear-gradient(180deg,#0d0d14 0%, #0a0a0f 100%);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button{font-family:inherit;cursor:pointer}
+      button, [role="button"]{min-height:48px}
+
+      .wrap{max-width:680px;margin:0 auto;padding:18px 18px 36px}
+      /* film strip */
+      .strip{height:28px;background:#000;border-top:1px solid #222;border-bottom:1px solid #222;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:0 6px;overflow:hidden;margin:6px 0 22px}
+      .strip i{display:block;width:18px;height:14px;background:#1e1e1e;border:1px solid #333;border-radius:3px;flex:0 0 auto}
+      .strip i:nth-child(odd){opacity:.7}
+
+      /* START */
+      .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(242,194,48,.12);color:var(--gold2);border:1px solid rgba(242,194,48,.35);padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+      .badge::before{content:"";width:7px;height:7px;background:var(--gold);border-radius:50%;box-shadow:0 0 0 4px rgba(242,194,48,.18)}
+      h1.display{font-family:"Bebas Neue", Impact, sans-serif;font-size:clamp(52px,13vw,84px);line-height:.9;letter-spacing:.02em;margin:16px 0 10px;font-weight:400}
+      h1.display span{color:var(--gold);display:block}
+      .lead{font-size:18px;line-height:1.55;color:#d9d4c5;margin:0 0 8px}
+      .sub{font-size:15px;line-height:1.5;color:var(--muted);margin:0}
+      .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:22px 0}
+      .stat{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px 10px;text-align:center}
+      .stat b{display:block;font-size:22px;line-height:1;color:#fff}
+      .stat span{display:block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:6px;font-weight:700}
+      .mode-label{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:26px 0 12px}
+      .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media(max-width:520px){.mode-grid{grid-template-columns:1fr}}
+      .mode-btn{text-align:left;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:18px;padding:18px;color:var(--text);min-height:118px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;transition:.15s}
+      .mode-btn:active{transform:scale(.98)}
+      .mode-btn.gold{border-color:rgba(242,194,48,.5);background:linear-gradient(180deg,#2a2410,#1a1810)}
+      .mode-btn .icon{font-size:28px;line-height:1}
+      .mode-btn strong{font-size:20px;display:block;line-height:1.1}
+      .mode-btn p{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}
+      .mode-btn .cta{margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:var(--gold)}
+      .mode-btn.gold .cta{color:#0a0a0f;background:var(--gold);padding:10px 14px;border-radius:999px;justify-content:center}
+      .how{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:20px}
+      .how h3{margin:0 0 10px;font-size:15px}
+      .how ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.6}
+      .how li::marker{color:var(--gold)}
+
+      /* GAME HUD */
+      .hidden{display:none !important}
+      .hud-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+      .qcount{font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+      .qcount b{color:#fff;font-size:16px}
+      .quit{background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 12px;border-radius:999px;font-weight:700;font-size:13px;min-height:40px}
+      .progress{height:10px;background:#222231;border-radius:999px;overflow:hidden;border:1px solid #2e2e42}
+      .progress-bar{height:100%;background:linear-gradient(90deg,var(--gold),#ff8a00);width:0%;transition:width .4s ease;border-radius:999px}
+      .scores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+      .scores.single{grid-template-columns:1fr}
+      .score-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+      .score-card.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:#221f12}
+      .score-card .label{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+      .score-card.active .label{color:var(--gold2)}
+      .score-card .value{font-family:"Bebas Neue",sans-serif;font-size:32px;line-height:1}
+      .turn-banner{margin:0 0 14px;background:rgba(242,194,48,.1);border:1px solid rgba(242,194,48,.35);color:#ffe98a;padding:12px 14px;border-radius:12px;font-weight:700;text-align:center;font-size:15px}
+      .turn-banner.p2{background:rgba(96,165,250,.12);border-color:rgba(96,165,250,.4);color:#bfdbfe}
+
+      .card{background:linear-gradient(180deg,#1b1b28,#14141e);border:1px solid var(--border);border-radius:22px;padding:20px 18px 18px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+      .cat{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:10px}
+      .question{font-size:clamp(21px,5.6vw,26px);line-height:1.3;font-weight:800;margin:0 0 18px;letter-spacing:-.01em}
+      .answers{display:grid;gap:10px}
+      .ans{width:100%;text-align:left;display:flex;align-items:center;gap:12px;background:#232332;border:1.5px solid #323248;color:#fff;padding:14px 14px;border-radius:16px;font-size:17px;font-weight:600;line-height:1.3;min-height:58px;transition:.12s}
+      .ans:active{transform:scale(.99)}
+      .ans .letter{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:#0f0f16;border:1px solid #3a3a52;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--gold)}
+      .ans.correct{background:var(--green-bg);border-color:var(--green);color:#dcfce7}
+      .ans.correct .letter{background:var(--green);color:#052e12;border-color:var(--green)}
+      .ans.wrong{background:var(--red-bg);border-color:var(--red-bright);color:#fee2e2}
+      .ans.wrong .letter{background:var(--red-bright);color:#fff;border-color:var(--red-bright)}
+      .ans.dim{opacity:.55}
+      .ans:disabled{cursor:default;opacity:1}
+      .ans.dim:disabled{opacity:.5}
+      .feedback{margin-top:16px;border-radius:14px;padding:14px 14px;font-size:15px;line-height:1.5;display:none}
+      .feedback.show{display:block}
+      .feedback.ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4)}
+      .feedback.ko{background:rgba(229,72,77,.12);border:1px solid rgba(229,72,77,.45)}
+      .feedback strong{display:block;font-size:16px;margin-bottom:4px}
+      .next-btn{width:100%;margin-top:14px;background:var(--gold);color:#111;border:none;border-radius:999px;padding:15px 18px;font-size:17px;font-weight:800;min-height:56px;display:none}
+      .next-btn.show{display:block}
+      .next-btn:active{transform:scale(.98)}
+
+      /* END */
+      .end{text-align:center;padding-top:8px}
+      .trophy{font-size:56px;line-height:1;margin:8px 0}
+      .end h2{font-family:"Bebas Neue",sans-serif;font-size:clamp(42px,10vw,58px);line-height:.95;margin:8px 0 6px;font-weight:400;letter-spacing:.02em}
+      .end .final-msg{font-size:18px;line-height:1.5;color:#e8e2d0;margin:0 auto;max-width:520px}
+      .final-scores{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+      .final-scores.single{grid-template-columns:1fr;max-width:280px;margin-left:auto;margin-right:auto}
+      .final-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px}
+      .final-card.winner{border-color:var(--gold);background:#221f10}
+      .final-card .flabel{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800}
+      .final-card .fvalue{font-family:"Bebas Neue",sans-serif;font-size:52px;line-height:1;margin:6px 0 2px}
+      .final-card .fsub{font-size:13px;color:var(--muted)}
+      .winner-line{font-size:17px;font-weight:800;color:var(--gold2);margin:4px 0 0}
+      .actions{display:grid;gap:10px;margin-top:8px}
+      .btn-primary{background:var(--gold);color:#111;border:none;border-radius:999px;padding:16px 20px;font-size:18px;font-weight:800;min-height:58px;width:100%}
+      .btn-secondary{background:transparent;color:#fff;border:1px solid var(--border);border-radius:999px;padding:14px 20px;font-size:16px;font-weight:700;min-height:52px;width:100%}
+      .footer-note{text-align:center;color:#5b5768;font-size:12px;margin-top:22px;line-height:1.5}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+      <!-- START SCREEN -->
+      <section id="screen-start">
+        <div class="badge">Quiz • Film 2000 — 2026</div>
+        <h1 class="display">Indovina<br><span>il film</span></h1>
+        <p class="lead">Dieci domande, quattro risposte, un solo vincitore. Quanto conosci il cinema degli ultimi 25 anni?</p>
+        <p class="sub">Dal Gladiatore a Inside Out 2, da Harry Potter a Oppenheimer: solo film famosissimi, domande chiare, zero tranelli.</p>
+
+        <div class="stats">
+          <div class="stat"><b>10</b><span>Domande</span></div>
+          <div class="stat"><b>37</b><span>Nel mazzo</span></div>
+          <div class="stat"><b>2000+</b><span>Solo cult</span></div>
+        </div>
+
+        <div class="mode-label">Scegli come giocare</div>
+        <div class="mode-grid">
+          <button class="mode-btn gold" id="btn-solo" type="button">
+            <div>
+              <div class="icon">🎬</div>
+              <strong>Da solo</strong>
+              <p>Partita veloce contro te stesso. Alla fine scopri che tipo di spettatore sei.</p>
+            </div>
+            <span class="cta">▶ Gioca subito</span>
+          </button>
+          <button class="mode-btn" id="btn-duo" type="button">
+            <div>
+              <div class="icon">🍿</div>
+              <strong>In due</strong>
+              <p>Stesso telefono, a turni alternati. Punteggio separato per Giocatore 1 e Giocatore 2.</p>
+            </div>
+            <span class="cta">Sfida un amico →</span>
+          </button>
+        </div>
+
+        <div class="how">
+          <h3>Come funziona</h3>
+          <ul>
+            <li>Ogni round pesca <strong style="color:#fff">10 domande a caso</strong> dal mazzo.</li>
+            <li>Dopo ogni risposta vedi subito quella corretta.</li>
+            <li>In due: passatevi il telefono a ogni domanda.</li>
+          </ul>
+        </div>
+        <p class="footer-note">Nessuna registrazione • Si gioca in meno di 2 minuti</p>
+      </section>
+
+      <!-- GAME SCREEN -->
+      <section id="screen-game" class="hidden">
+        <div class="hud-top">
+          <div class="qcount">Domanda <b id="q-current">1</b> / 10</div>
+          <button class="quit" id="btn-quit" type="button">✕ Esci</button>
+        </div>
+        <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar"></div></div>
+
+        <div class="scores" id="scores-wrap">
+          <div class="score-card" id="score-p1">
+            <span class="label" id="label-p1">Giocatore 1</span>
+            <span class="value" id="value-p1">0</span>
+          </div>
+          <div class="score-card" id="score-p2">
+            <span class="label">Giocatore 2</span>
+            <span class="value" id="value-p2">0</span>
+          </div>
+        </div>
+
+        <div class="turn-banner hidden" id="turn-banner">Turno di Giocatore 1</div>
+
+        <div class="card">
+          <div class="cat" id="q-cat">Film • Anno</div>
+          <h2 class="question" id="q-text">Domanda</h2>
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback"></div>
+          <button class="next-btn" id="btn-next" type="button">Prossima domanda →</button>
+        </div>
+      </section>
+
+      <!-- END SCREEN -->
+      <section id="screen-end" class="hidden">
+        <div class="end">
+          <div class="trophy" id="end-emoji">🏆</div>
+          <h2 id="end-title">Fine partita!</h2>
+          <p class="final-msg" id="end-msg"></p>
+          <p class="winner-line" id="winner-line"></p>
+
+          <div class="final-scores" id="final-scores">
+            <div class="final-card" id="final-p1">
+              <div class="flabel" id="final-label-p1">Giocatore 1</div>
+              <div class="fvalue"><span id="final-value-p1">0</span><span style="font-size:22px;color:var(--muted)">/10</span></div>
+              <div class="fsub" id="final-sub-p1"></div>
+            </div>
+            <div class="final-card" id="final-p2">
+              <div class="flabel">Giocatore 2</div>
+              <div class="fvalue"><span id="final-value-p2">0</span><span style="font-size:22px;color:var(--muted)">/10</span></div>
+              <div class="fsub" id="final-sub-p2"></div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn-primary" id="btn-again" type="button">↻ Gioca ancora</button>
+            <button class="btn-secondary" id="btn-menu" type="button">Cambia modalità</button>
+          </div>
+          <p class="footer-note">Nuovo round, nuove domande pescate a caso dal mazzo.</p>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      var QUESTIONS = [
+        {cat:"Il Gladiatore • 2000", q:"Chi interpreta Massimo Decimo Meridio ne «Il Gladiatore» (2000)?", options:["Russell Crowe","Brad Pitt","Tom Cruise","Mel Gibson"], correct:0, note:"Russell Crowe ha vinto l'Oscar come miglior attore per questo ruolo."},
+        {cat:"Il Signore degli Anelli • 2001", q:"Chi è il regista de «Il Signore degli Anelli: La Compagnia dell'Anello» (2001)?", options:["Peter Jackson","Steven Spielberg","James Cameron","Ridley Scott"], correct:0, note:"Peter Jackson ha diretto tutta la trilogia in Nuova Zelanda."},
+        {cat:"Harry Potter • 2001", q:"Come si chiama la scuola di magia di «Harry Potter e la pietra filosofale» (2001)?", options:["Hogwarts","Rivendell","Narnia","Camp Half-Blood"], correct:0, note:"Hogwarts è la scuola di magia e stregoneria dove studia Harry."},
+        {cat:"Shrek • 2001", q:"Di che colore è la pelle dell'orco protagonista di «Shrek» (2001)?", options:["Verde","Blu","Viola","Arancione"], correct:0, note:"Shrek è l'orco verde che vive in una palude."},
+        {cat:"Spider-Man • 2002", q:"Chi interpreta Peter Parker nel primo «Spider-Man» (2002) di Sam Raimi?", options:["Tobey Maguire","Andrew Garfield","Tom Holland","Christian Bale"], correct:0, note:"Tobey Maguire è stato il primo Spider-Man della saga moderna."},
+        {cat:"Pirati dei Caraibi • 2003", q:"Chi interpreta il Capitano Jack Sparrow in «Pirati dei Caraibi: La maledizione della prima luna» (2003)?", options:["Johnny Depp","Orlando Bloom","Geoffrey Rush","Brad Pitt"], correct:0, note:"Johnny Depp ha reso Jack Sparrow un personaggio iconico."},
+        {cat:"Alla ricerca di Nemo • 2003", q:"Che tipo di pesce è Nemo in «Alla ricerca di Nemo» (2003)?", options:["Pesce pagliaccio","Pesce rosso","Squalo","Polpo"], correct:0, note:"Nemo e suo padre Marlin sono pesci pagliaccio."},
+        {cat:"Il Signore degli Anelli • 2003", q:"Quanti premi Oscar ha vinto «Il Signore degli Anelli - Il ritorno del re» (2003)?", options:["11","7","5","9"], correct:0, note:"Ha vinto 11 Oscar su 11 nomination, record condiviso con Ben-Hur e Titanic."},
+        {cat:"Batman Begins • 2005", q:"Chi è il regista di «Batman Begins» (2005)?", options:["Christopher Nolan","Tim Burton","Zack Snyder","Matt Reeves"], correct:0, note:"Nolan ha poi diretto anche «Il Cavaliere Oscuro» e «Il Cavaliere Oscuro - Il ritorno»."},
+        {cat:"Casino Royale • 2006", q:"Chi interpreta James Bond in «Casino Royale» (2006), al suo debutto come 007?", options:["Daniel Craig","Pierce Brosnan","Sean Connery","Roger Moore"], correct:0, note:"Daniel Craig ha interpretato Bond in 5 film, fino a «No Time to Die» (2021)."},
+        {cat:"Ratatouille • 2007", q:"Come si chiama il topolino protagonista di «Ratatouille» (2007) che sogna di diventare chef a Parigi?", options:["Rémy","Stuart","Topolino","Gusteau"], correct:0, note:"Rémy guida il giovane Linguini muovendogli i capelli come marionetta."},
+        {cat:"Iron Man • 2008", q:"Chi interpreta Tony Stark in «Iron Man» (2008)?", options:["Robert Downey Jr.","Chris Evans","Chris Hemsworth","Mark Ruffalo"], correct:0, note:"È il film che ha dato il via al Marvel Cinematic Universe."},
+        {cat:"Il Cavaliere Oscuro • 2008", q:"Chi interpreta il Joker ne «Il Cavaliere Oscuro» (2008)?", options:["Heath Ledger","Jared Leto","Joaquin Phoenix","Jack Nicholson"], correct:0, note:"Heath Ledger ha vinto l'Oscar postumo come miglior attore non protagonista."},
+        {cat:"WALL·E • 2008", q:"Cosa fa il robottino WALL·E sulla Terra all'inizio del film (2008)?", options:["Raccoglie e compatta i rifiuti","Ripara astronavi","Coltiva piante","Costruisce città"], correct:0, note:"WALL·E è rimasto solo a ripulire un pianeta abbandonato dagli umani."},
+        {cat:"Avatar • 2009", q:"Come si chiama il mondo alieno ricoperto di foreste in «Avatar» (2009) di James Cameron?", options:["Pandora","Endor","Arrakis","Krypton"], correct:0, note:"Su Pandora vivono i Na'vi, il popolo dalla pelle blu."},
+        {cat:"Up • 2009", q:"In «Up» (2009), come riesce Carl a far volare la sua casa?", options:["Con migliaia di palloncini","Con un motore a razzo","Con una mongolfiera gigante","Con l'aiuto degli uccelli"], correct:0, note:"Carl attacca migliaia di palloncini alla casa per raggiungere le Cascate Paradiso."},
+        {cat:"Inception • 2010", q:"Qual è l'idea centrale di «Inception» (2010) di Christopher Nolan?", options:["Entrare nei sogni delle persone","Viaggiare nel tempo","Vivere in una simulazione","Colonizzare un altro pianeta"], correct:0, note:"Dom Cobb, interpretato da Leonardo DiCaprio, ruba segreti entrando nei sogni."},
+        {cat:"Toy Story 3 • 2010", q:"Dove finiscono Woody e gli altri giocattoli in «Toy Story 3» (2010)?", options:["In un asilo nido","In un museo","In discarica fin da subito","A casa di un collezionista"], correct:0, note:"Vengono donati all'asilo Sunnyside, governato dall'orso Lotso."},
+        {cat:"Frozen • 2013", q:"Come si chiama la regina dai poteri del ghiaccio in «Frozen - Il regno di ghiaccio» (2013)?", options:["Elsa","Anna","Rapunzel","Merida"], correct:0, note:"Elsa è la sorella maggiore di Anna e canta «All'alba sorgerò»."},
+        {cat:"Interstellar • 2014", q:"Chi interpreta il protagonista Cooper in «Interstellar» (2014)?", options:["Matthew McConaughey","Matt Damon","Leonardo DiCaprio","Brad Pitt"], correct:0, note:"Cooper è un ex pilota che parte in cerca di un nuovo pianeta per l'umanità."},
+        {cat:"Inside Out • 2015", q:"Come si chiama la bambina protagonista di «Inside Out» (2015)?", options:["Riley","Joy","Sadie","Mia"], correct:0, note:"Nella testa di Riley vivono Gioia, Tristezza, Rabbia, Paura e Disgusto."},
+        {cat:"Star Wars • 2015", q:"Come si intitola il Capitolo VII di Star Wars, uscito nel 2015 con Rey e Finn?", options:["Il risveglio della Forza","Gli ultimi Jedi","L'ascesa di Skywalker","Rogue One"], correct:0, note:"«Il risveglio della Forza» ha riaperto la saga 10 anni dopo «La vendetta dei Sith»."},
+        {cat:"La La Land • 2016", q:"In quale città è ambientato principalmente «La La Land» (2016)?", options:["Los Angeles","New York","Parigi","Las Vegas"], correct:0, note:"Il titolo stesso è un soprannome di Los Angeles e del mondo dei sogni di Hollywood."},
+        {cat:"Zootropolis • 2016", q:"Che animale è Judy Hopps, la protagonista di «Zootropolis» (2016)?", options:["Una coniglietta","Una volpe","Una leonessa","Un topo"], correct:0, note:"Judy è la prima coniglietta agente di polizia di Zootropolis. La volpe è Nick Wilde."},
+        {cat:"Coco • 2017", q:"In quale paese è ambientato principalmente «Coco» (2017) della Pixar?", options:["Messico","Spagna","Brasile","Cuba"], correct:0, note:"Il film è ambientato durante il Día de Muertos e il protagonista è Miguel."},
+        {cat:"Avengers: Infinity War • 2018", q:"Chi è il villain che, con uno schiocco di dita, fa sparire metà degli esseri viventi in «Avengers: Infinity War» (2018)?", options:["Thanos","Ultron","Loki","Hela"], correct:0, note:"Thanos usa le Gemme dell'Infinito incastonate nel Guanto."},
+        {cat:"Bohemian Rhapsody • 2018", q:"Chi interpreta Freddie Mercury in «Bohemian Rhapsody» (2018)?", options:["Rami Malek","Taron Egerton","Austin Butler","Tom Hiddleston"], correct:0, note:"Rami Malek ha vinto l'Oscar come miglior attore per questo ruolo."},
+        {cat:"Joker • 2019", q:"Chi interpreta Arthur Fleck in «Joker» (2019)?", options:["Joaquin Phoenix","Heath Ledger","Robert De Niro","Jared Leto"], correct:0, note:"Joaquin Phoenix ha vinto l'Oscar come miglior attore."},
+        {cat:"Avengers: Endgame • 2019", q:"Chi pronuncia la frase «Io sono Iron Man» prima dello schiocco finale in «Avengers: Endgame» (2019)?", options:["Tony Stark","Steve Rogers","Thor","Bruce Banner"], correct:0, note:"È la stessa frase con cui si chiudeva il primo «Iron Man» del 2008."},
+        {cat:"Parasite • 2019", q:"Quale film sudcoreano del 2019 ha vinto l'Oscar come Miglior Film?", options:["Parasite","Oldboy","Train to Busan","Burning"], correct:0, note:"«Parasite» di Bong Joon-ho è stato il primo film non in inglese a vincere il Miglior Film."},
+        {cat:"Dune • 2021", q:"Chi è il regista di «Dune» (2021)?", options:["Denis Villeneuve","Ridley Scott","Christopher Nolan","David Lynch"], correct:0, note:"David Lynch aveva diretto una versione precedente di Dune nel 1984."},
+        {cat:"Spider-Man: No Way Home • 2021", q:"Quanti attori diversi interpretano Spider-Man insieme sullo schermo in «Spider-Man: No Way Home» (2021)?", options:["Tre","Uno","Due","Quattro"], correct:0, note:"Tom Holland, Andrew Garfield e Tobey Maguire compaiono insieme grazie al multiverso."},
+        {cat:"Encanto • 2021", q:"Come si chiama la famiglia protagonista di «Encanto» (2021)?", options:["I Madrigal","I Rivera","I Casita","I Guzman"], correct:0, note:"Ogni membro dei Madrigal ha un dono magico, tranne Mirabel."},
+        {cat:"Top Gun: Maverick • 2022", q:"Chi interpreta Pete «Maverick» Mitchell in «Top Gun: Maverick» (2022)?", options:["Tom Cruise","Val Kilmer","Miles Teller","Glen Powell"], correct:0, note:"Tom Cruise riprende il ruolo 36 anni dopo il primo Top Gun (1986)."},
+        {cat:"Oppenheimer • 2023", q:"Chi interpreta J. Robert Oppenheimer in «Oppenheimer» (2023) di Christopher Nolan?", options:["Cillian Murphy","Robert Downey Jr.","Matt Damon","Tom Hardy"], correct:0, note:"Cillian Murphy ha vinto l'Oscar come miglior attore. Downey Jr. interpreta Strauss."},
+        {cat:"Barbie • 2023", q:"Chi è la regista di «Barbie» (2023) con Margot Robbie?", options:["Greta Gerwig","Sofia Coppola","Lana Wachowski","Patty Jenkins"], correct:0, note:"Greta Gerwig ha anche scritto il film insieme a Noah Baumbach."},
+        {cat:"Inside Out 2 • 2024", q:"Quale nuova emozione prende il controllo nella testa di Riley in «Inside Out 2» (2024)?", options:["Ansia","Noia","Imbarazzo","Invidia"], correct:0, note:"Ansia arriva con la pubertà di Riley, insieme a Noia, Imbarazzo e Invidia."},
+        {cat:"Dune - Parte Due • 2024", q:"Chi interpreta Paul Atreides in «Dune» (2021) e «Dune - Parte Due» (2024)?", options:["Timothée Chalamet","Austin Butler","Tom Holland","Paul Mescal"], correct:0, note:"Austin Butler interpreta invece il villain Feyd-Rautha nella Parte Due."}
+      ];
+
+      function shuffle(arr){
+        var a = arr.slice();
+        for(var i=a.length-1;i>0;i--){
+          var j = Math.floor(Math.random()*(i+1));
+          var t=a[i]; a[i]=a[j]; a[j]=t;
+        }
+        return a;
+      }
+      function shuffleQuestion(q){
+        var idx = q.options.map(function(_,i){return i;});
+        var shuffledIdx = shuffle(idx);
+        var newOptions = shuffledIdx.map(function(i){return q.options[i];});
+        var newCorrect = shuffledIdx.indexOf(q.correct);
+        return {cat:q.cat, q:q.q, options:newOptions, correct:newCorrect, note:q.note};
+      }
+
+      var state = {
+        mode: 'solo', // 'solo' or 'duo'
+        deck: [],
+        index: 0,
+        scores: [0,0],
+        answered: false,
+        // for duo: how many questions each player actually answered
+        counts: [0,0]
+      };
+
+      var elStart = document.getElementById('screen-start');
+      var elGame = document.getElementById('screen-game');
+      var elEnd = document.getElementById('screen-end');
+      var elQCurrent = document.getElementById('q-current');
+      var elProgress = document.getElementById('progress-bar');
+      var elScoresWrap = document.getElementById('scores-wrap');
+      var elScoreP1 = document.getElementById('score-p1');
+      var elScoreP2 = document.getElementById('score-p2');
+      var elValueP1 = document.getElementById('value-p1');
+      var elValueP2 = document.getElementById('value-p2');
+      var elLabelP1 = document.getElementById('label-p1');
+      var elTurn = document.getElementById('turn-banner');
+      var elCat = document.getElementById('q-cat');
+      var elQText = document.getElementById('q-text');
+      var elAnswers = document.getElementById('answers');
+      var elFeedback = document.getElementById('feedback');
+      var elNext = document.getElementById('btn-next');
+
+      function currentPlayer(){
+        if(state.mode==='solo') return 0;
+        return state.index % 2; // 0 = G1 on odd questions (1st,3rd...), 1 = G2
+      }
+
+      function startGame(mode){
+        state.mode = mode;
+        state.deck = shuffle(QUESTIONS).slice(0,10).map(shuffleQuestion);
+        state.index = 0;
+        state.scores = [0,0];
+        state.counts = [0,0];
+        state.answered = false;
+        elStart.classList.add('hidden');
+        elEnd.classList.add('hidden');
+        elGame.classList.remove('hidden');
+        // scores layout
+        if(mode==='solo'){
+          elScoresWrap.classList.add('single');
+          elScoreP2.classList.add('hidden');
+          elLabelP1.textContent = 'Il tuo punteggio';
+        } else {
+          elScoresWrap.classList.remove('single');
+          elScoreP2.classList.remove('hidden');
+          elLabelP1.textContent = 'Giocatore 1';
+        }
+        renderQuestion();
+        window.scrollTo({top:0, behavior:'smooth'});
+      }
+
+      function renderQuestion(){
+        var q = state.deck[state.index];
+        state.answered = false;
+        elQCurrent.textContent = String(state.index+1);
+        elProgress.style.width = ((state.index)/10*100) + '%';
+        elValueP1.textContent = state.scores[0];
+        elValueP2.textContent = state.scores[1];
+
+        var cp = currentPlayer();
+        if(state.mode==='duo'){
+          elTurn.classList.remove('hidden');
+          elTurn.textContent = cp===0 ? '🎬 Turno di Giocatore 1 — passagli il telefono!' : '🍿 Turno di Giocatore 2 — passagli il telefono!';
+          elTurn.className = 'turn-banner' + (cp===1 ? ' p2' : '');
+          elScoreP1.classList.toggle('active', cp===0);
+          elScoreP2.classList.toggle('active', cp===1);
+        } else {
+          elTurn.classList.add('hidden');
+          elScoreP1.classList.add('active');
+          elScoreP2.classList.remove('active');
+        }
+
+        elCat.textContent = q.cat;
+        elQText.textContent = q.q;
+        elFeedback.className = 'feedback';
+        elFeedback.innerHTML = '';
+        elNext.classList.remove('show');
+        elNext.textContent = state.index===9 ? 'Vedi il risultato →' : 'Prossima domanda →';
+
+        elAnswers.innerHTML = '';
+        var letters = ['A','B','C','D'];
+        q.options.forEach(function(opt, i){
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ans';
+          btn.innerHTML = '<span class="letter">'+letters[i]+'</span><span>'+opt+'</span>';
+          btn.addEventListener('click', function(){ answer(i); });
+          elAnswers.appendChild(btn);
+        });
+      }
+
+      function answer(chosen){
+        if(state.answered) return;
+        state.answered = true;
+        var q = state.deck[state.index];
+        var cp = currentPlayer();
+        state.counts[cp]++;
+
+        var buttons = elAnswers.querySelectorAll('.ans');
+        buttons.forEach(function(btn, i){
+          btn.disabled = true;
+          if(i===q.correct) btn.classList.add('correct');
+          else if(i===chosen) btn.classList.add('wrong');
+          else btn.classList.add('dim');
+        });
+
+        var isCorrect = chosen===q.correct;
+        if(isCorrect) state.scores[cp]++;
+
+        elValueP1.textContent = state.scores[0];
+        elValueP2.textContent = state.scores[1];
+        elProgress.style.width = ((state.index+1)/10*100) + '%';
+
+        elFeedback.classList.add('show');
+        if(isCorrect){
+          elFeedback.classList.add('ok');
+          elFeedback.innerHTML = '<strong>✅ Esatto!</strong> ' + q.note;
+        } else {
+          elFeedback.classList.add('ko');
+          var who = state.mode==='duo' ? (cp===0 ? 'Giocatore 1' : 'Giocatore 2') : 'Tu';
+          elFeedback.innerHTML = '<strong>❌ Sbagliato, ' + (state.mode==='duo' ? who : 'peccato') + '!</strong> La risposta corretta era: <strong>'+ q.options[q.correct] +'</strong>. ' + q.note;
+        }
+        elNext.classList.add('show');
+        // scroll a bit to show feedback on small screens
+        setTimeout(function(){ elNext.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 80);
+      }
+
+      function nextQuestion(){
+        if(state.index < 9){
+          state.index++;
+          renderQuestion();
+          window.scrollTo({top:0, behavior:'smooth'});
+        } else {
+          showEnd();
+        }
+      }
+
+      function soloMessage(score){
+        if(score===10) return {emoji:'🏆', title:'Leggenda del cinema!', msg:'10 su 10! Conosci ogni battuta, ogni regista, ogni schiocco di dita. Hollywood dovrebbe assumerti come consulente.'};
+        if(score>=8) return {emoji:'🌟', title:'Super cinefilo!', msg: score+' su 10: sei praticamente una sala cinematografica ambulante. Ti manca solo il popcorn in tasca.'};
+        if(score>=6) return {emoji:'🍿', title:'Ottimo spettatore!', msg: score+' su 10: te la cavi alla grande. Ancora qualche maratona sul divano e sei da Oscar.'};
+        if(score>=4) return {emoji:'🎟️', title:'Spettatore da matinée', msg: score+' su 10: le basi ci sono, ma qualche film ti è scappato tra una pausa bagno e l\'altra. Si recupera!'};
+        if(score>=2) return {emoji:'😅', title:'Distratto in sala…', msg: score+' su 10: hai guardato più il telefono che lo schermo, ammettilo. La buona notizia? Puoi solo migliorare.'};
+        return {emoji:'🙈', title:'Ma eri in sala?', msg: score+' su 10: forse hai dormito per 25 anni di cinema. Sveglia, prendi i popcorn e riprova: il secondo tempo è tuo!'};
+      }
+      function duoSubtext(score, total){
+        if(total===0) return '';
+        if(score===total) return 'Perfetto al suo turno!';
+        if(score>=3) return 'Grande partita!';
+        if(score>=2) return 'Buona prova';
+        if(score>=1) return 'Si può fare di più';
+        return 'Da rivedere… sul divano';
+      }
+
+      function showEnd(){
+        elGame.classList.add('hidden');
+        elEnd.classList.remove('hidden');
+        var finalWrap = document.getElementById('final-scores');
+        var finalP2 = document.getElementById('final-p2');
+        var winnerLine = document.getElementById('winner-line');
+        var endEmoji = document.getElementById('end-emoji');
+        var endTitle = document.getElementById('end-title');
+        var endMsg = document.getElementById('end-msg');
+
+        document.getElementById('final-value-p1').textContent = state.scores[0];
+        document.getElementById('final-value-p2').textContent = state.scores[1];
+
+        if(state.mode==='solo'){
+          finalWrap.classList.add('single');
+          finalP2.classList.add('hidden');
+          document.getElementById('final-label-p1').textContent = 'Il tuo punteggio';
+          document.getElementById('final-p1').classList.add('winner');
+          document.getElementById('final-sub-p1').textContent = 'su 10 domande';
+          winnerLine.textContent = '';
+          var m = soloMessage(state.scores[0]);
+          endEmoji.textContent = m.emoji;
+          endTitle.textContent = m.title;
+          endMsg.textContent = m.msg;
+        } else {
+          finalWrap.classList.remove('single');
+          finalP2.classList.remove('hidden');
+          document.getElementById('final-label-p1').textContent = 'Giocatore 1';
+          document.getElementById('final-sub-p1').textContent = duoSubtext(state.scores[0], state.counts[0]) + ' • ' + state.counts[0] + ' domande';
+          document.getElementById('final-sub-p2').textContent = duoSubtext(state.scores[1], state.counts[1]) + ' • ' + state.counts[1] + ' domande';
+          var p1Card = document.getElementById('final-p1');
+          var p2Card = document.getElementById('final-p2');
+          p1Card.classList.remove('winner'); p2Card.classList.remove('winner');
+          if(state.scores[0] > state.scores[1]){
+            p1Card.classList.add('winner');
+            endEmoji.textContent = '🏆';
+            endTitle.textContent = 'Vince Giocatore 1!';
+            endMsg.textContent = 'Giocatore 1 si aggiudica la serata cinema! Giocatore 2, niente drammi: la rivincita è a un tap di distanza.';
+            winnerLine.textContent = '🎬 Giocatore 1: ' + state.scores[0] + ' — Giocatore 2: ' + state.scores[1];
+          } else if(state.scores[1] > state.scores[0]){
+            p2Card.classList.add('winner');
+            endEmoji.textContent = '🏆';
+            endTitle.textContent = 'Vince Giocatore 2!';
+            endMsg.textContent = 'Giocatore 2 trionfa sul tappeto rosso! Giocatore 1, asciuga le lacrime (di scena) e chiedi subito la rivincita.';
+            winnerLine.textContent = '🎬 Giocatore 2: ' + state.scores[1] + ' — Giocatore 1: ' + state.scores[0];
+          } else {
+            endEmoji.textContent = '🤝';
+            endTitle.textContent = 'Pareggio!';
+            endMsg.textContent = 'Incredibile, siete in perfetta parità: stessa cultura cinematografica, stesso divano. Ci vuole lo spareggio: giocate ancora!';
+            winnerLine.textContent = 'Entrambi a ' + state.scores[0] + ' punti — nessuno esce sconfitto dalla sala.';
+          }
+        }
+        window.scrollTo({top:0, behavior:'smooth'});
+      }
+
+      document.getElementById('btn-solo').addEventListener('click', function(){ startGame('solo'); });
+      document.getElementById('btn-duo').addEventListener('click', function(){ startGame('duo'); });
+      document.getElementById('btn-next').addEventListener('click', nextQuestion);
+      document.getElementById('btn-again').addEventListener('click', function(){ startGame(state.mode); });
+      document.getElementById('btn-menu').addEventListener('click', function(){
+        elEnd.classList.add('hidden'); elGame.classList.add('hidden'); elStart.classList.remove('hidden');
+        window.scrollTo({top:0, behavior:'smooth'});
+      });
+      document.getElementById('btn-quit').addEventListener('click', function(){
+        elGame.classList.add('hidden'); elEnd.classList.add('hidden'); elStart.classList.remove('hidden');
+        window.scrollTo({top:0, behavior:'smooth'});
+      });
+    </script>
+  </body>
+</html>
