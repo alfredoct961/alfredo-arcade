@@ -11,7 +11,6 @@ La pagina principale è la libreria: clicca una scheda ed entri nel gioco.
 | Gioco | Tipo | Cartella |
 |---|---|---|
 | **Pulse Void** | Arena musicale di sopravvivenza in tempo reale: ondate, boss ogni 5 ondate, potenziamenti, musica generativa e Onda Armonica | `giochi/pulse-void/` |
-| **La Casa che Respira** (archivio) | Primo prototipo: horror survival a turni con dadi e torcia | `giochi/la-casa-che-respira/` |
 
 ## Struttura
 
