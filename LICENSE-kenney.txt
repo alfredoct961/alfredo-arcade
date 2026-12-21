@@ -1,0 +1,9 @@
+Sprite in questa cartella derivati da pacchetti Kenney (www.kenney.nl):
+- "Space Shooter (Remastered)" by Kenney Vleugels
+- "Alien UFO pack" by Kenney Vleugels for Kenney
+
+Licenza: Creative Commons Zero (CC0 1.0)
+http://creativecommons.org/publicdomain/zero/1.0/
+
+Uso personale e commerciale consentito; credito non obbligatorio ma gradito.
+Alcuni sprite sono stati ruotati, ridipinti e ricomposti per Pulse Void.
