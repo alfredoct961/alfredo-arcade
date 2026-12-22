@@ -1,0 +1,20 @@
+Duello a Ritmo — crediti musica (OST libere integrate nel gioco)
+
+- Golia: "Epic Boss Battle" di Juhani Junkala / SubspaceAudio
+  Fonte: https://opengameart.org/content/boss-battle-music
+  Licenza: CC0 (pubblico dominio)
+- Vespera: "Spooky Enchantment" di Eric Matyas (soundimage.org)
+  Fonte: https://opengameart.org/content/spooky-enchantment-looping
+  Licenza: CC-BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+- Ser Metronomo: "Battle Theme A" di cynicmusic
+  Fonte: https://opengameart.org/content/battle-theme-a
+  Licenza: CC0 (pubblico dominio)
+- Il Maestro Vuoto: "Determined Pursuit" di Emma_MA
+  Fonte: https://opengameart.org/content/determined-pursuit-epic-orchestra-loop
+  Licenza: CC0 (pubblico dominio)
+
+Modifiche apportate: estratti in loop a battute intere, time-stretch per
+allineare i BPM al sistema ritmico del gioco, normalizzazione del volume,
+ricodifica in OGG. Batteria, basso, fill, stacchi ed effetti sono aggiunti
+in tempo reale con WebAudio. Arte di personaggi e arene: procedurale,
+disegnata in codice (nessun asset grafico esterno).
