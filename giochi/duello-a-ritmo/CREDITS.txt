@@ -3,18 +3,37 @@ Duello a Ritmo — crediti musica (OST libere integrate nel gioco)
 - Golia: "Epic Boss Battle" di Juhani Junkala / SubspaceAudio
   Fonte: https://opengameart.org/content/boss-battle-music
   Licenza: CC0 (pubblico dominio)
+  Misurato: 87,5 BPM nativi. Loop: battute 1-8 (32 battiti, 21,943 s),
+  downbeat a tempo zero, offset residuo compensato 3 ms, coda di riverbero 0,6 s.
 - Vespera: "Spooky Enchantment" di Eric Matyas (soundimage.org)
   Fonte: https://opengameart.org/content/spooky-enchantment-looping
   Licenza: CC-BY 3.0 — https://creativecommons.org/licenses/by/3.0/
+  Misurato: 100 BPM nativi. Loop intero: 20 battute (80 battiti, 48,000 s),
+  downbeat a tempo zero, offset residuo compensato 1 ms.
 - Ser Metronomo: "Battle Theme A" di cynicmusic
   Fonte: https://opengameart.org/content/battle-theme-a
   Licenza: CC0 (pubblico dominio)
+  Misurato: 73 BPM nativi, primo downbeat a 0,515 s dopo l'intro.
+  Loop: battute 9-16 (32 battiti) time-stretchate (Rubber Band) a 98 BPM,
+  19,592 s, downbeat a tempo zero, offset residuo compensato 8 ms,
+  coda di riverbero 0,6 s.
 - Il Maestro Vuoto: "Determined Pursuit" di Emma_MA
   Fonte: https://opengameart.org/content/determined-pursuit-epic-orchestra-loop
   Licenza: CC0 (pubblico dominio)
+  Misurato: 80 BPM nativi. Loop: battute 7-12 rallentate (Rubber Band,
+  tempo 0,75) a battito 60 BPM, griglia di gioco 120 BPM:
+  12 battute di gioco (48 battiti, 24,000 s), downbeat a tempo zero,
+  offset residuo 0 ms.
 
-Modifiche apportate: estratti in loop a battute intere, time-stretch per
-allineare i BPM al sistema ritmico del gioco, normalizzazione del volume,
-ricodifica in OGG. Batteria, basso, fill, stacchi ed effetti sono aggiunti
-in tempo reale con WebAudio. Arte di personaggi e arene: procedurale,
+Verifica strumentale (onset analysis sui file finali decodificati):
+BPM di griglia ritrovati 87,5 / 100 / 98 / 120; fase del downbeat entro
+8 ms prima della compensazione, entro ~5 ms dopo; durate dei loop esatte
+al campione. Nel gioco ogni giro di loop è schedulato a mano sulla griglia
+dei battiti (niente loop del buffer, niente deriva), e attacchi, telegrafi,
+anelli, giudizio e strati generativi derivano dalla posizione della OST,
+con compensazione della latenza di output e offset manuale calibrabile.
+
+Altre modifiche: normalizzazione del volume (RMS uniforme) e ricodifica
+OGG Vorbis. Batteria, basso, fill, stacchi ed effetti sono aggiunti in
+tempo reale con WebAudio. Arte di personaggi e arene: procedurale morbida e pittorica,
 disegnata in codice (nessun asset grafico esterno).
