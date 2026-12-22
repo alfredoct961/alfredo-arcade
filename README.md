@@ -10,6 +10,7 @@ La pagina principale è la libreria: clicca una scheda ed entri nel gioco.
 
 | Gioco | Tipo | Cartella |
 |---|---|---|
+| **Duello a Ritmo** | Boss fight musicale: 4 boss con BPM e pattern propri, schiva e para sul battito, contrattacca a tempo | `giochi/duello-a-ritmo/` |
 | **Pulse Void** | Arena musicale di sopravvivenza in tempo reale: ondate, boss ogni 5 ondate, potenziamenti, musica generativa e Onda Armonica | `giochi/pulse-void/` |
 
 ## Struttura
